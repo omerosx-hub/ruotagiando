@@ -491,22 +491,39 @@ updateKeyboardState();
 }
 function updateStatus(msg) { document.getElementById('wheel-result').textContent = msg; }
 function renderPlayers() {
-const bar = document.getElementById('players-bar');
-bar.innerHTML = '';
-state.players.forEach((p, idx) => {
-const card = document.createElement('div');
-card.className = 'player-card' + (idx === state.currentPlayer ? ' active-turn' : '');
-let jollyHtml = '';
-if (p.hasJolly) {
-jollyHtml = '' + ICON_JOKER + ' JOLLY';
-} else if (p.usedJolly) {
-jollyHtml = 'Jolly usato';
-}
-card.innerHTML =
-'' + p.name + '' +
-'Manche: ' + p.roundScore + EURO + '' +
-'Totale: ' + p.totalScore + EURO + '' +
-jollyHtml;
-bar.appendChild(card);
-});
+    const bar = document.getElementById('players-bar');
+    bar.innerHTML = '';
+    state.players.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'player-card' + (idx === state.currentPlayer ? ' active-turn' : '');
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'player-name';
+        nameDiv.textContent = p.name;
+        card.appendChild(nameDiv);
+
+        const roundDiv = document.createElement('div');
+        roundDiv.className = 'player-round-score';
+        roundDiv.textContent = 'Manche: ' + p.roundScore + EURO;
+        card.appendChild(roundDiv);
+
+        const totalDiv = document.createElement('div');
+        totalDiv.className = 'player-total-score';
+        totalDiv.textContent = 'Totale: ' + p.totalScore + EURO;
+        card.appendChild(totalDiv);
+
+        if (p.hasJolly) {
+            const jollyDiv = document.createElement('div');
+            jollyDiv.className = 'jolly-badge';
+            jollyDiv.textContent = ICON_JOKER + ' JOLLY';
+            card.appendChild(jollyDiv);
+        } else if (p.usedJolly) {
+            const usedDiv = document.createElement('div');
+            usedDiv.className = 'jolly-used-badge';
+            usedDiv.textContent = 'Jolly usato';
+            card.appendChild(usedDiv);
+        }
+
+        bar.appendChild(card);
+    });
 }
