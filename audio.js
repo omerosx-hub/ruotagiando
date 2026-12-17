@@ -53,3 +53,44 @@ class SoundFX {
 }
 
 const sfx = new SoundFX();
+
+// --- SINTESI VOCALE (CONDUTTORE TV) ---
+const voiceFX = {
+    enabled: false,
+    italianVoice: null,
+
+    initVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        this.italianVoice =
+            voices.find(v => v.lang.startsWith('it') && (v.name.includes('Google') || v.name.includes('Luca') || v.name.includes('Alice') || v.name.includes('Elsa'))) ||
+            voices.find(v => v.lang.startsWith('it')) ||
+            null;
+    },
+
+    speak(rawText) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        if (!this.italianVoice) this.initVoice();
+
+        window.speechSynthesis.cancel();
+
+        let cleanText = rawText
+            .replace(/\u20AC/g, ' euro')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+            .replace(/[!]+/g, '.')
+            .trim();
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'it-IT';
+        if (this.italianVoice) utterance.voice = this.italianVoice;
+        utterance.rate = 1.05;
+        utterance.pitch = 1.05;
+
+        window.speechSynthesis.speak(utterance);
+    }
+};
+
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => voiceFX.initVoice();
+}
+

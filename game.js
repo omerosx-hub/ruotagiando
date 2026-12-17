@@ -13,6 +13,7 @@ const ICON_BOOM = '\uD83D\uDCA5';
 const ICON_JOKER = '\uD83C\uDCCF';
 const ICON_SOUND_ON = '\uD83D\uDD0A';
 const ICON_SOUND_OFF = '\uD83D\uDD07';
+const ICON_VOICE = '\uD83D\uDDE3';
 const EURO = '\u20AC';
 
 const BASE_WHEEL_WEDGES = [
@@ -93,6 +94,18 @@ function avviaPartita() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+const voiceBtn = document.getElementById('voice-toggle');
+if (voiceBtn) {
+    voiceBtn.addEventListener('click', (e) => {
+        voiceFX.enabled = !voiceFX.enabled;
+        e.target.textContent = voiceFX.enabled ? (ICON_VOICE + ' Parlato ON') : (ICON_VOICE + ' Parlato OFF');
+        if (voiceFX.enabled) {
+            voiceFX.speak('Parlato attivato! Buona partita a tutti!');
+        } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
+}
     const numSelect = document.getElementById('num-players');
     if (numSelect) aggiornaCaselleNomi(numSelect.value);
 
@@ -489,7 +502,19 @@ document.getElementById('btn-solve').disabled = !['SPIN', 'CONSONANT', 'VOWEL', 
 document.getElementById('btn-new-game').style.display = (phase === 'GAME_OVER') ? 'inline-block' : 'none';
 updateKeyboardState();
 }
-function updateStatus(msg) { document.getElementById('wheel-result').textContent = msg; }
+function updateStatus(msg) {
+    document.getElementById('wheel-result').textContent = msg;
+    if (typeof voiceFX !== 'undefined') {
+        let textToRead = msg;
+        if (msg.startsWith('Tocca a ') && msg.endsWith('Gira la ruota.') && state.currentPhraseObj) {
+            textToRead = 'Categoria: ' + state.currentPhraseObj.categoria + '. ' + msg;
+        }
+        if ((msg.includes('vince la manche') || msg.includes('VINCE LA RUOTA DELLE MERAVIGLIE')) && state.currentPhraseObj) {
+            textToRead = msg + ' La frase era: ' + state.currentPhraseObj.frase;
+        }
+        voiceFX.speak(textToRead);
+    }
+}
 function renderPlayers() {
     const bar = document.getElementById('players-bar');
     bar.innerHTML = '';
