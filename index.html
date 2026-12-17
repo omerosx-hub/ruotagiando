@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>La RUOTA dei GIANDO'S</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="setup-screen" class="screen active">
+        <div class="setup-box">
+            <h1>🎡 La RUOTA dei GIANDO'S</h1>
+            <p class="subtitle">Edizione Multigiocatore da Salotto</p>
+
+            <div class="form-group">
+                <label for="num-players">Numero di Giocatori (fino a 6):</label>
+                <select id="num-players" onchange="aggiornaCaselleNomi(this.value)">
+                    <option value="2">2 Giocatori</option>
+                    <option value="3" selected>3 Giocatori (Classico)</option>
+                    <option value="4">4 Giocatori</option>
+                    <option value="5">5 Giocatori</option>
+                    <option value="6">6 Giocatori</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Nomi dei Giocatori:</label>
+                <div id="player-names-container" class="names-grid">
+                    <input type="text" id="p-name-0" value="Giocatore 1" placeholder="Giocatore 1">
+                    <input type="text" id="p-name-1" value="Giocatore 2" placeholder="Giocatore 2">
+                    <input type="text" id="p-name-2" value="Giocatore 3" placeholder="Giocatore 3">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="num-rounds">Numero di Manche (escluso Round Finale):</label>
+                <select id="num-rounds">
+                    <option value="2">2 Manche</option>
+                    <option value="3" selected>3 Manche (Standard)</option>
+                    <option value="4">4 Manche (con Express)</option>
+                    <option value="5">5 Manche (con Express)</option>
+                    <option value="6">6 Manche (con Express)</option>
+                </select>
+            </div>
+
+            <button type="button" id="start-game-btn" class="btn-primary" onclick="avviaPartita()">INIZIA PARTITA</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <header class="top-bar">
+            <div id="round-info">MANCHE 1 DI 3</div>
+            <div id="category-banner">CATEGORIA: PROVERBI</div>
+            <button id="sound-toggle" class="btn-small">🔊 Audio ON</button>
+        </header>
+
+        <main class="game-layout">
+            <section class="wheel-section">
+                <div class="wheel-container">
+                    <div class="pointer">▼</div>
+                    <canvas id="wheel-canvas" width="420" height="420"></canvas>
+                </div>
+                <div id="wheel-result" class="status-box">Tocca a te! Gira la ruota.</div>
+            </section>
+
+            <section class="board-section">
+                <div id="board-grid" class="board-grid"></div>
+
+                <div class="controls-panel">
+                    <div id="keyboard" class="keyboard"></div>
+                    <div class="action-buttons">
+                        <button id="btn-spin" class="btn-action btn-spin">🎡 GIRA LA RUOTA</button>
+                        <button id="btn-vowel" class="btn-action btn-vowel" disabled>🅰️ COMPRA VOCALE (500€)</button>
+                        <button id="btn-solve" class="btn-action btn-solve">💡 DAI LA SOLUZIONE</button>
+                        <button id="btn-jolly" class="btn-action btn-jolly" style="display:none;">🃏 USA JOLLY</button>
+                        <button id="btn-decline-jolly" class="btn-action btn-decline-jolly" style="display:none;">❌ NON USARE JOLLY</button>
+                        <div id="final-timer" class="final-timer" style="display:none;">⏱️ 15s</div>
+                        <button id="btn-new-game" class="btn-action btn-new-game" style="display:none;">🔄 NUOVA PARTITA</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer id="players-bar" class="players-bar"></footer>
+    </div>
+
+    <div id="solve-modal" class="modal">
+        <div class="modal-content">
+            <h2>Scrivi la soluzione completa</h2>
+            <p id="modal-category" class="modal-cat"></p>
+            <input type="text" id="solve-input" placeholder="Digita la frase esatta..." autocomplete="off">
+            <div class="modal-buttons">
+                <button id="confirm-solve-btn" class="btn-primary">CONFERMA</button>
+                <button id="cancel-solve-btn" class="btn-secondary">ANNULLA</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="frasi1.js"></script>
+    <script src="frasi2.js"></script>
+    <script src="frasi3.js"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
