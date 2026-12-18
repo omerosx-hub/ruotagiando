@@ -561,7 +561,7 @@ function setPhase(phase) {
     document.getElementById('btn-new-game').style.display = (phase === 'GAME_OVER') ? 'inline-block' : 'none';
     updateKeyboardState();
 
-    if (!state.isFinalRound && ['SPIN', 'CONSONANT', 'VOWEL', 'EXPRESS_CONSONANT', 'JOLLY_CHOICE'].includes(phase)) startTurnTimer();
+    if (!state.isFinalRound && ['CONSONANT', 'VOWEL', 'EXPRESS_CONSONANT', 'JOLLY_CHOICE'].includes(phase)) startTurnTimer();
     else stopTurnTimer();
 }
 
