@@ -258,6 +258,7 @@
                 <div id="last-update" class="info-pill">&#128338; --:--</div>
                 <button class="info-pill guide-pill" onclick="openGuide()">&#10067; Guida</button>
             </div>
+
      </header>
 
 
@@ -1045,27 +1046,13 @@
 		
     </script>
 	
-     <script type="module">
-        const cdnBase = "https://gstatic.com" + "/firebasejs/10.12.2/";
-        const { initializeApp } = await import(cdnBase + "firebase-app.js");
-        const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(cdnBase + "firebase-database.js");
-
-        // Crea la pillola nell'header se non c'è già
-        let el = document.getElementById('online-counter');
-        if (!el) {
-            const infoRow = document.querySelector('.info-row');
-            if (infoRow) {
-                el = document.createElement('div');
-                el.id = 'online-counter';
-                el.className = 'info-pill highlight';
-                el.innerHTML = '&#128994; 1 online';
-                infoRow.insertBefore(el, document.getElementById('last-update'));
-            }
-        }
-
-        const dbUrl = "https://sport-giando-default-rtdb" + ".europe-west1.firebasedatabase.app";
-
+    <script type="module">
         try {
+            const host = "https://www." + "https://gstatic.com";
+            const { initializeApp } = await import(host + "firebase-app.js");
+            const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(host + "firebase-database.js");
+
+            const dbUrl = "https://sport-giando-default-rtdb" + ".europe-west1.firebasedatabase.app";
             const app = initializeApp({ databaseURL: dbUrl });
             const db = getDatabase(app);
             const presenceListRef = ref(db, 'online_users');
@@ -1082,6 +1069,7 @@
 
             onValue(presenceListRef, (snap) => {
                 const count = snap.exists() ? Object.keys(snap.val()).length : 1;
+                const el = document.getElementById('online-counter');
                 if (el) {
                     el.innerHTML = `&#128994; ${count} online`;
                 }
@@ -1090,6 +1078,7 @@
             console.error("Errore Firebase:", e);
         }
     </script>
+
 
 	
 </body>
