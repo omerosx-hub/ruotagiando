@@ -450,12 +450,37 @@ function handleLetterClick(letter) {
             else { state.isExpressMode = false; updateStatus('Trovate ' + count + ' "' + letter + '"!'); setPhase('SPIN'); }
         }
     } else {
-        setPhase('WAIT');
-        if (state.pendingJolly) { state.pendingJolly = false; sfx.buzz(); updateStatus('Nessuna "' + letter + '"! Niente Jolly: il turno passa.'); setTimeout(nextTurn, 1400); }
-        else if (state.isExpressMode) { sfx.bankrupt(); state.isExpressMode = false; player.roundScore = 0; player.totalScore = 0; renderPlayers(); updateStatus(ICON_BOOM + ' DERAGLIAMENTO EXPRESS! BANCAROTTA TOTALE (0' + EURO + ')!'); setTimeout(nextTurn, 2200); }
-        else { sfx.buzz(); updateStatus('Nessuna "' + letter + '" nel tabellone! Il turno passa.'); setTimeout(nextTurn, 1400); }
+        if (state.pendingJolly) {
+            state.pendingJolly = false;
+            setPhase('WAIT');
+            sfx.buzz();
+            updateStatus('Nessuna "' + letter + '"! Niente Jolly: il turno passa.');
+            setTimeout(nextTurn, 1400);
+        } else if (state.isExpressMode) {
+            setPhase('WAIT');
+            sfx.bankrupt();
+            state.isExpressMode = false;
+            player.roundScore = 0;
+            player.totalScore = 0;
+            renderPlayers();
+            updateStatus(ICON_BOOM + ' DERAGLIAMENTO EXPRESS! BANCAROTTA TOTALE (0' + EURO + ')!');
+            setTimeout(nextTurn, 2200);
+        } else if (player.hasJolly && !isVowel) {
+            sfx.buzz();
+            state.currentWedge = { label: 'PASS', value: 'PASS' };
+            updateStatus('Nessuna "' + letter + '"! ' + player.name + ', vuoi usare il JOLLY per restare di turno?');
+            document.getElementById('btn-jolly').style.display = 'inline-block';
+            document.getElementById('btn-decline-jolly').style.display = 'inline-block';
+            setPhase('JOLLY_CHOICE');
+        } else {
+            setPhase('WAIT');
+            sfx.buzz();
+            updateStatus('Nessuna "' + letter + '" nel tabellone! Il turno passa.');
+            setTimeout(nextTurn, 1400);
+        }
     }
 }
+
 function startTurnTimer() {
     stopTurnTimer();
     if (state.isFinalRound) return;
