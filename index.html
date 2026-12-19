@@ -254,7 +254,7 @@
             <div class="info-row">
                 <div class="info-pill">&#128202; Storico 3 Anni</div>
                 <div id="match-counter" class="info-pill highlight">&#127919; -- gare</div>
-                <div id="online-counter" class="info-pill highlight">&#128994; 1 online</div>
+                <div id="online-counter" class="info-pill highlight"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;margin-right:6px;vertical-align:middle;"></span>1 online</div>
                 <div id="last-update" class="info-pill">&#128338; --:--</div>
                 <button class="info-pill guide-pill" onclick="openGuide()">&#10067; Guida</button>
             </div>
@@ -1047,32 +1047,22 @@
     </script>
 	
     <script type="module">
-        // 1. Crea/aggiorna subito la pillola con il pallino verde nell'header
-        const infoRow = document.querySelector('.info-row');
-        let el = document.getElementById('online-counter');
-        if (!el && infoRow) {
-            el = document.createElement('div');
-            el.id = 'online-counter';
-            el.className = 'info-pill highlight';
-            infoRow.insertBefore(el, document.getElementById('last-update'));
-        }
+        const el = document.getElementById('online-counter');
 
-        function setOnlineText(n) {
+        function setOnline(n) {
             if (!el) return;
             el.innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;margin-right:6px;vertical-align:middle;"></span>${n} online`;
         }
 
-        setOnlineText(1);
-
-        // 2. Importa Firebase ES Modules con URL intatto
         try {
-            const p = 'https:' + '//';
-            const cdn = p + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
+            const scheme = window.location.protocol + '//';
+            const cdn = scheme + ['www', 'gstatic', 'com'].join('.') + '/firebasejs/10.12.2/';
+            const dbHost = scheme + ['sport-giando-default-rtdb', 'europe-west1', 'firebasedatabase', 'app'].join('.');
+
             const { initializeApp } = await import(cdn + 'firebase-app.js');
             const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(cdn + 'firebase-database.js');
 
-            const dbUrl = p + 'sport-giando-default-rtdb.' + 'europe-west1.firebasedatabase.app';
-            const app = initializeApp({ databaseURL: dbUrl });
+            const app = initializeApp({ databaseURL: dbHost });
             const db = getDatabase(app);
             const presenceListRef = ref(db, 'online_users');
             const connectedRef = ref(db, '.info/connected');
@@ -1088,7 +1078,7 @@
 
             onValue(presenceListRef, (snap) => {
                 const count = snap.exists() ? Object.keys(snap.val()).length : 1;
-                setOnlineText(count);
+                setOnline(count);
             });
         } catch (e) {
             console.error("Errore Firebase:", e);
