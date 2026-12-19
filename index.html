@@ -1047,12 +1047,31 @@
     </script>
 	
     <script type="module">
-        try {
-            const host = "https://www." + "https://gstatic.com";
-            const { initializeApp } = await import(host + "firebase-app.js");
-            const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(host + "firebase-database.js");
+        // 1. Crea/aggiorna subito la pillola con il pallino verde nell'header
+        const infoRow = document.querySelector('.info-row');
+        let el = document.getElementById('online-counter');
+        if (!el && infoRow) {
+            el = document.createElement('div');
+            el.id = 'online-counter';
+            el.className = 'info-pill highlight';
+            infoRow.insertBefore(el, document.getElementById('last-update'));
+        }
 
-            const dbUrl = "https://sport-giando-default-rtdb" + ".europe-west1.firebasedatabase.app";
+        function setOnlineText(n) {
+            if (!el) return;
+            el.innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;margin-right:6px;vertical-align:middle;"></span>${n} online`;
+        }
+
+        setOnlineText(1);
+
+        // 2. Importa Firebase ES Modules con URL intatto
+        try {
+            const p = 'https:' + '//';
+            const cdn = p + 'www.gstatic.' + 'com/firebasejs/10.12.2/';
+            const { initializeApp } = await import(cdn + 'firebase-app.js');
+            const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(cdn + 'firebase-database.js');
+
+            const dbUrl = p + 'sport-giando-default-rtdb.' + 'europe-west1.firebasedatabase.app';
             const app = initializeApp({ databaseURL: dbUrl });
             const db = getDatabase(app);
             const presenceListRef = ref(db, 'online_users');
@@ -1069,10 +1088,7 @@
 
             onValue(presenceListRef, (snap) => {
                 const count = snap.exists() ? Object.keys(snap.val()).length : 1;
-                const el = document.getElementById('online-counter');
-                if (el) {
-                    el.innerHTML = `&#128994; ${count} online`;
-                }
+                setOnlineText(count);
             });
         } catch (e) {
             console.error("Errore Firebase:", e);
