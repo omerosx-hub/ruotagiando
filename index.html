@@ -1045,12 +1045,12 @@
 		
     </script>
 	
-    <script type="module">
+     <script type="module">
         import { initializeApp } from "https://gstatic.com";
         import { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } from "https://gstatic.com";
 
         const firebaseConfig = {
-            databaseURL: "https://sport-giando-default-rtdb.europe-west1.firebasedatabase.app"
+            databaseURL: "https://firebasedatabase.app"
         };
 
         try {
@@ -1076,9 +1076,10 @@
                 }
             });
         } catch (e) {
-            console.warn("Firebase non configurato:", e);
+            console.error("Errore Firebase:", e);
         }
     </script>
+
 	
 </body>
 </html>
