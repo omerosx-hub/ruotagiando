@@ -1046,15 +1046,27 @@
     </script>
 	
      <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } from "https://gstatic.com";
+        const cdnBase = "https://gstatic.com" + "/firebasejs/10.12.2/";
+        const { initializeApp } = await import(cdnBase + "firebase-app.js");
+        const { getDatabase, ref, push, onValue, onDisconnect, serverTimestamp } = await import(cdnBase + "firebase-database.js");
 
-        const firebaseConfig = {
-            databaseURL: "https://firebasedatabase.app"
-        };
+        // Crea la pillola nell'header se non c'è già
+        let el = document.getElementById('online-counter');
+        if (!el) {
+            const infoRow = document.querySelector('.info-row');
+            if (infoRow) {
+                el = document.createElement('div');
+                el.id = 'online-counter';
+                el.className = 'info-pill highlight';
+                el.innerHTML = '&#128994; 1 online';
+                infoRow.insertBefore(el, document.getElementById('last-update'));
+            }
+        }
+
+        const dbUrl = "https://sport-giando-default-rtdb" + ".europe-west1.firebasedatabase.app";
 
         try {
-            const app = initializeApp(firebaseConfig);
+            const app = initializeApp({ databaseURL: dbUrl });
             const db = getDatabase(app);
             const presenceListRef = ref(db, 'online_users');
             const connectedRef = ref(db, '.info/connected');
@@ -1070,7 +1082,6 @@
 
             onValue(presenceListRef, (snap) => {
                 const count = snap.exists() ? Object.keys(snap.val()).length : 1;
-                const el = document.getElementById('online-counter');
                 if (el) {
                     el.innerHTML = `&#128994; ${count} online`;
                 }
