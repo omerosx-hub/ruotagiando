@@ -16,6 +16,27 @@ const ICON_SOUND_OFF = '\uD83D\uDD07';
 const ICON_VOICE = '\uD83D\uDDE3';
 const EURO = '\u20AC';
 
+let cutHostCanvas = null;
+const rawHostImg = new Image();
+rawHostImg.src = 'conduttore.png';
+rawHostImg.onload = () => {
+    const off = document.createElement('canvas');
+    off.width = rawHostImg.naturalWidth;
+    off.height = rawHostImg.naturalHeight;
+    const octx = off.getContext('2d');
+    octx.drawImage(rawHostImg, 0, 0);
+    const imgData = octx.getImageData(0, 0, off.width, off.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
+            d[i + 3] = 0;
+        }
+    }
+    octx.putImageData(imgData, 0, 0);
+    cutHostCanvas = off;
+    if (state.turnPhase === 'GAME_OVER') drawWheel();
+};
+
 const BASE_WHEEL_WEDGES = [
     { label: '500' + EURO, value: 500, color: '#e63946' },
     { label: '300' + EURO, value: 300, color: '#457b9d' },
@@ -285,8 +306,28 @@ function drawWheel() {
         ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.fillText(wedge.label, radius - 16, 5);
         ctx.restore();
     });
-    ctx.beginPath(); ctx.arc(cx, cy, 35, 0, 2 * Math.PI);
-    ctx.fillStyle = '#f5b800'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#091534'; ctx.stroke();
+    if (state.turnPhase === 'GAME_OVER' && cutHostCanvas) {
+        const imgRadius = 120;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, imgRadius, 0, 2 * Math.PI);
+        ctx.fillStyle = '#091534';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#f5b800';
+        ctx.stroke();
+        ctx.clip();
+
+        const ratio = cutHostCanvas.width / cutHostCanvas.height;
+        const drawH = imgRadius * 2.15;
+        const drawW = drawH * ratio;
+        ctx.drawImage(cutHostCanvas, cx - drawW / 2, cy - imgRadius + 8, drawW, drawH);
+        ctx.restore();
+    } else {
+        ctx.beginPath(); ctx.arc(cx, cy, 35, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f5b800'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#091534'; ctx.stroke();
+    }
+
 }
 
 function handleWheelStop(wedge) {
@@ -563,7 +604,10 @@ function setPhase(phase) {
 
     if (!state.isFinalRound && ['CONSONANT', 'VOWEL', 'EXPRESS_CONSONANT', 'JOLLY_CHOICE'].includes(phase)) startTurnTimer();
     else stopTurnTimer();
+
+    drawWheel();
 }
+
 
 function updateStatus(msg) {
     document.getElementById('wheel-result').textContent = msg;
